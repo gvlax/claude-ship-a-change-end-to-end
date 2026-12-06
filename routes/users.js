@@ -38,7 +38,9 @@ router.put("/:id", (req, res) => {
   const { name, email } = req.body || {};
 
   const isText = (v) => typeof v === "string" && v.trim() !== "";
-  if (!isText(name) || !isText(email) || !email.includes("@")) {
+  // shortcut: structural check only (x@y.z), not full RFC 5322; upgrade if stricter rules are needed
+  const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  if (!isText(name) || !isText(email) || !isEmail(email)) {
     return res.status(400).json({
       error: "name and email must be non-empty strings, and email must be valid",
     });
